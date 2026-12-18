@@ -1,6 +1,6 @@
 
 from crewai import Task
-from agent.matching_agent import matching_agent
+from matching_agent import matching_agent
 
 matching_task = Task(
 
