@@ -1,4 +1,4 @@
-from tools.job_description_tool import jd
+from job_description_tool import jd
 from crewai import LLM,Agent
 
 llm=LLM(
