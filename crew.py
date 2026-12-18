@@ -1,4 +1,4 @@
-from agent.ranking_agent import ranking_agent
+from ranking_agent import ranking_agent
 from interview_agent import interview_agent
 from job_description_agent import jd_agent
 from matching_agent import matching_agent
