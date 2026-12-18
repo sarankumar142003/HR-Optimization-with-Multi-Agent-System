@@ -1,4 +1,4 @@
-from ranking_agent import ranking_agent
+from agent.ranking_agent import ranking_agent
 from interview_agent import interview_agent
 from job_description_agent import jd_agent
 from matching_agent import matching_agent
@@ -7,7 +7,7 @@ from resume_analysis_agent import resume_agent
 from interview_task import interview_task
 from job_description_task import jd_task 
 from matching_task import matching_task
-from ranking_task import ranking_task
+from task.ranking_task import ranking_task
 from resume_analysis_task import resume_task
 
 from crewai import Crew,Process
