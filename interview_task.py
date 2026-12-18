@@ -1,6 +1,6 @@
 
 from crewai import Task
-from agent.interview_agent import interview_agent
+from interview_agent import interview_agent
 
 # Create Interview Question Generation Task
 interview_task = Task(
