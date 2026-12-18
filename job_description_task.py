@@ -1,6 +1,6 @@
 
 from crewai import Task
-from agent.job_description_agent import jd_agent
+from job_description_agent import jd_agent
 
 # Create JD Analysis Task
 jd_task = Task(
