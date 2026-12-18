@@ -1,6 +1,6 @@
 
 from crewai import Task
-from agent.ranking_agent import ranking_agent
+from ranking_agent import ranking_agent
 
 ranking_task = Task(
 
