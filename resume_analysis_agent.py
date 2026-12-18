@@ -1,4 +1,4 @@
-from tools.resume_tool import resume
+from resume_tool import resume
 from crewai import LLM,Agent
 
 llm=LLM(
