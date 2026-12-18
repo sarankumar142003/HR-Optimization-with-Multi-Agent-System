@@ -1,5 +1,5 @@
 
-from Crewai import Agent, LLM
+from crewai import Agent, LLM
 llm=LLM(
     model="groq/openai/gpt-oss-20b",
     temperature=0.1
