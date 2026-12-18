@@ -1,5 +1,5 @@
 from crewai.task import Task
-from agent.resume_analysis_agent import resume_agent
+from resume_analysis_agent import resume_agent
 
 resume_task = Task(
 
