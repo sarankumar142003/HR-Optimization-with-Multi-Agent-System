@@ -1,5 +1,5 @@
 import streamlit as st
-from crew import crew1, rank_all_candidates
+from crew import crew1, rank_all_candidates, jd_crew
 import tempfile
 import os
 import json
@@ -61,10 +61,10 @@ def main():
         page_title="HR Optimization System",
         page_icon="👨‍💼",
         layout="wide"
-    )
+        )
 
     st.title("HR Optimization with Multi-Agent System")
-    st.write("AI-powered recruitment automation using CrewAI and Groq.")
+    st.write("AI-powered recruitment automation using CrewAI")
 
     st.subheader("1. Job Description")
 
@@ -91,11 +91,20 @@ def main():
             st.warning("Please upload at least one resume.")
 
         else:
+            st.header("📋 Job Description Analysis")
+
+            with st.spinner("Analyzing Job Description..."):
+                jd_result = jd_crew.kickoff(
+                    inputs={"job_description": jd_text}
+                    )
+
+            display_agent_output(jd_result.raw)
 
             st.header("HR Recruitment Analysis")
+
             candidate_reports = []
 
-            # Process every uploaded resume
+            # Process resumes one by one
             for index, resume_file in enumerate(resume_files):
 
                 st.divider()
@@ -108,20 +117,15 @@ def main():
 
                 try:
 
-                    with st.spinner(
-                        f"Analyzing {resume_file.name}..."
-                    ):
+                    with st.spinner(f"Analyzing {resume_file.name}..."):
 
-                        # Save PDF temporarily
+                        # Save uploaded PDF temporarily
                         with tempfile.NamedTemporaryFile(
                             delete=False,
                             suffix=".pdf"
                         ) as temp_file:
 
-                            temp_file.write(
-                                resume_file.getbuffer()
-                            )
-
+                            temp_file.write(resume_file.getbuffer())
                             temp_path = temp_file.name
 
                         # Extract resume text
@@ -131,34 +135,26 @@ def main():
                             st.error("No readable text found in this PDF.")
                             continue
 
-                        # Send candidate information to CrewAI
+                        # Run CrewAI
                         result = crew1.kickoff(
                             inputs={
                                 "job_description": jd_text,
                                 "resume_text": resume_text
                             }
-                            )
-                        matching_output = result.tasks_output[2].raw
-                        
-                        candidate_reports.append(
-                            f"Candidate: {resume_file.name}\n"
-                            f"Matching Report:\n{matching_output}"
-                                    )
-                        
+                        )
 
                     st.success(
                         f"Analysis completed for {resume_file.name}"
                     )
 
+                    # Display agent outputs
                     task_names = [
-                        "Job Description Analysis",
                         "Resume Analysis",
                         "Candidate Matching",
-                        "Candidate Ranking",
                         "Interview Questions"
                     ]
 
-                    for i, task_output in enumerate(result.tasks_output):
+                    for i, task_output in enumerate(result.tasks_output[1:]):
 
                         title = (
                             task_names[i]
@@ -168,21 +164,15 @@ def main():
 
                         with st.expander(title, expanded=True):
                             display_agent_output(task_output.raw)
-                    # Keep this aligned with the task-output for loop
 
-                    if candidate_reports:
+                    # Collect matching report
+                    matching_output = result.tasks_output[2].raw
 
-                        st.header("🏆 Final Candidate Ranking")
+                    candidate_reports.append(
+                        f"Candidate: {resume_file.name}\n"
+                        f"Matching Report:\n{matching_output}"
+                    )
 
-                        with st.spinner("Ranking all candidates..."):
-
-                            ranking_result = rank_all_candidates(
-                                jd_text,
-                                "\n\n".join(candidate_reports)
-                                )
-
-                        display_agent_output(ranking_result.raw)
-                        
                 except Exception as e:
 
                     st.error(
@@ -194,6 +184,26 @@ def main():
                     if temp_path and os.path.exists(temp_path):
                         os.remove(temp_path)
 
+            # Final ranking AFTER processing all resumes
+            if candidate_reports:
+
+                st.divider()
+                st.header("🏆 Final Candidate Ranking")
+
+                try:
+
+                    with st.spinner("Ranking all candidates..."):
+
+                        ranking_result = rank_all_candidates(
+                            jd_text,
+                            "\n\n".join(candidate_reports)
+                        )
+
+                    display_agent_output(ranking_result.raw)
+
+                except Exception as e:
+
+                    st.error(f"Ranking Error: {str(e)}")
 
 if __name__ == "__main__":
     main()
